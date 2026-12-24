@@ -1,0 +1,11 @@
+* text=auto
+
+# Linux scripts only run with LF, Windows scripts are safest with CRLF
+*.sh  text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.cur binary
+*.ani binary
+*.png binary
+*.gz  binary
