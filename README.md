@@ -22,6 +22,7 @@ Same one everyone has. Ventrite replaces it, and every other cursor with it:
 
 - **Balanced.** A symmetrical arrow with soft corners. Once you notice, you can't go back.
 - **Never lost.** Pure black with a crisp white outline, so it shows up on any background.
+- **Handy.** A proper hand, with four fingers and a thumb. It points at links, and on Linux it opens to grab and closes to drag.
 - **Smooth.** Loading rings that actually look good while you wait.
 - **Risk-free.** Don't like it? Uninstall, and your old cursors come back.
 
@@ -97,7 +98,7 @@ Deleted the download? Just download it again.
 @::::::::@@@             Outline    crisp white
 @:::::::::::@@           Accent     cyan
 @:::::::::::::@@@        Windows    17 cursors
-@::::::::::::::::@@      Linux      27 + 93 aliases
+@::::::::::::::::@@      Linux      27 + 139 aliases
 @::::::::::::::::::@@    Spinner    48 frames, 30 fps
 @::::::::::::::::::::@@  Symmetry   99.8%
 @:::::::::::::::::::@@@  Admin      not needed
@@ -150,7 +151,7 @@ Uninstalling checks each cursor separately. If you swapped one for something els
 3. Links it from `~/.icons`, because some apps only look there.
 4. Remembers your current theme, then switches using your desktop's own tool: `gsettings`, `xfconf-query` or `plasma-apply-cursortheme`.
 
-The 93 aliases cover the older names that X11, GTK and Qt apps ask for, so you don't get a random old cursor in the middle of things.
+The 139 aliases cover the older names that X11, GTK and Qt apps ask for, so you don't get a random old cursor in the middle of things.
 
 </details>
 
