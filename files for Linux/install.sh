@@ -56,7 +56,34 @@ use_theme() {
     esac
 }
 
+# does the older place already lead to the installed cursors?
+# shellcheck disable=SC3013      # -ef: really the same folder, however it is reached; sh, dash and bash all know it
+linked() { [ "$link/cursors" -ef "$theme/cursors" ]; }
+
+# take Ventrite out of the older place: the link, or a copy that was unpacked there by hand
+clear_link() {
+    if [ -L "$link" ]; then rm -f "$link"
+    elif [ -d "$link" ]; then      # only our own files, then the folder if nothing else is in it
+        { rm -rf "$link/cursors" "$link/index.theme" "$link/previous-theme" && rmdir "$link"; } 2>/dev/null || true
+    fi
+}
+
+# stop if this user can't change $1 or the folder it is in, which happens after copying files there with sudo
+need_access() {
+    for folder in "$(dirname -- "$1")" "$1"; do
+        if [ -d "$folder" ] && [ ! -L "$folder" ] && [ ! -w "$folder" ]; then
+            echo "Your user can't change $folder, probably because it was made with sudo."
+            echo "Nothing was changed. Run this, then try again:"
+            echo "    sudo chown -R $(id -un) \"$folder\""
+            exit 1
+        fi
+    done
+}
+
 if [ "${1:-}" = "--uninstall" ]; then
+    for old in "$theme" "$link"; do
+        if [ -e "$old" ] || [ -L "$old" ]; then need_access "$old"; fi
+    done
     now=$(current_theme)
     if [ "$now" = "$name" ]; then
         previous=
@@ -66,7 +93,7 @@ if [ "${1:-}" = "--uninstall" ]; then
     elif [ -z "$now" ]; then      # this desktop's setting can't be read
         echo "If $name is still selected in your settings, pick another cursor theme there."
     fi
-    if [ -L "$link" ]; then rm -f "$link"; fi
+    clear_link
     rm -rf "$theme"
     echo "$name cursors were removed."
     exit 0
@@ -79,21 +106,42 @@ fi
 
 before=$(current_theme)
 mkdir -p "$icons" "$HOME/.icons"
+need_access "$theme"
+linked || need_access "$link"
 
 # unpack to a temporary folder first, so a damaged download can't break cursors already in use
 temp=$(mktemp -d "$icons/.$name.XXXXXX")
 trap 'rm -rf "$temp"' EXIT
-trap 'exit 1' HUP INT TERM
+trap 'trap "" HUP INT TERM; exit 1' HUP INT TERM
 if ! tar -xzf "$here/$name.tar.gz" -C "$temp" || [ ! -f "$temp/$name/cursors/default" ]; then
-    echo "$name.tar.gz is damaged. Download it again, then run this again. Nothing was changed."
+    if tar -tzf "$here/$name.tar.gz" "$name/cursors/default" >/dev/null 2>&1; then      # it can be read to the end, so it isn't damaged
+        echo "The download is fine, but it could not be unpacked. Your disk may be full."
+        echo "Free some space, then run this again. Nothing was changed."
+    else
+        echo "$name.tar.gz is damaged. Download it again, then run this again. Nothing was changed."
+    fi
     exit 1
 fi
+
+# swap the new cursors in; Ctrl+C or closing the terminal can't stop this halfway
+trap '' HUP INT TERM
 mkdir -p "$theme"
-rm -rf "$theme/cursors"
+if [ -e "$theme/cursors" ] || [ -L "$theme/cursors" ]; then mv "$theme/cursors" "$temp/old"; fi
 mv "$temp/$name/cursors" "$theme/cursors"
 mv -f "$temp/$name/index.theme" "$theme/index.theme"
+rm -rf "$temp"
 if [ -n "$before" ] && [ "$before" != "$name" ]; then printf '%s\n' "$before" > "$saved"; fi
-if [ ! -e "$link" ] && [ ! -L "$link" ]; then ln -s "$theme" "$link"; fi
+
+# the older place must lead to these same cursors, so replace whatever Ventrite is there
+if ! linked; then
+    clear_link
+    if [ ! -e "$link" ]; then ln -s "$theme" "$link"
+    else
+        echo "Some apps may not find the new cursors, because $link still holds other files."
+        echo "Move them away, then run this again."
+    fi
+fi
+trap 'trap "" HUP INT TERM; exit 1' HUP INT TERM
 
 if use_theme "$name"; then
     echo "Done. Enjoy your $name cursors!"

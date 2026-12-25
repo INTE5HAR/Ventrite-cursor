@@ -148,7 +148,7 @@ Uninstalling checks each cursor separately. If you swapped one for something els
 
 1. Unpacks to a temporary folder first, so a damaged download can't break the cursors you're using.
 2. Installs the theme to `~/.local/share/icons/Ventrite`, or to `$XDG_DATA_HOME/icons` if you set it.
-3. Links it from `~/.icons`, because some apps only look there.
+3. Links it from `~/.icons`, because some apps only look there. An older copy of Ventrite in that folder is replaced.
 4. Remembers your current theme, then switches using your desktop's own tool: `gsettings`, `xfconf-query` or `plasma-apply-cursortheme`.
 
 The 139 aliases cover the older names that X11, GTK and Qt apps ask for, so you don't get a random old cursor in the middle of things.
